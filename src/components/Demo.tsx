@@ -86,8 +86,6 @@ const useStyles = makeStyles({
   narrow: { '@media (max-width: 480px)': { display: 'none' } },
   empty: { color: tokens.colorNeutralForeground3 },
   fields: { display: 'grid', gap: tokens.spacingL },
-  // Lets the body of the dialog take the whole width.
-  dialogForm: { display: 'contents' },
   switch: { width: '100%', justifyContent: 'space-between' },
 });
 
@@ -158,7 +156,7 @@ const NewInvoice = ({ onCreate }: { onCreate: (customer: string, amount: number)
         </Button>
       </DialogTrigger>
       <DialogSurface>
-        <form noValidate onSubmit={submit} className={styles.dialogForm}>
+        <form noValidate onSubmit={submit}>
           <DialogBody>
             <DialogTitle
               action={
