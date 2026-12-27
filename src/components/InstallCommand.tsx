@@ -5,7 +5,7 @@ import type { Locale } from '../i18n';
 import { SiteProvider } from '../lib/SiteProvider';
 import { Icon } from './Icon';
 
-export const command = 'npm install @alpzen/react-components';
+const installCommand = 'npm install @alpzen/react-components';
 
 const useStyles = makeStyles({
   root: {
@@ -29,11 +29,25 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase300,
     lineHeight: tokens.lineHeightBase300,
   },
+  lines: {
+    alignItems: 'flex-start',
+    padding: tokens.spacingM,
+    paddingInlineStart: tokens.spacingXL,
+  },
+  text: { paddingBlock: tokens.spacingS, whiteSpace: 'pre-line' },
   copied: { color: tokens.colorSuccessForeground },
 });
 
-const Command = ({ locale }: { locale: Locale }) => {
+interface CopyTextProps {
+  text: string;
+  /** Accessible name of the button. */
+  label: string;
+  locale: Locale;
+}
+
+const CopyBox = ({ text, label, locale }: CopyTextProps) => {
   const t = texts[locale].copy;
+  const multiline = text.includes('\n');
   const styles = useStyles();
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   useEffect(() => {
@@ -44,18 +58,18 @@ const Command = ({ locale }: { locale: Locale }) => {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(command);
+      await navigator.clipboard.writeText(text);
       setStatus('copied');
     } catch {
       setStatus('failed');
     }
   };
   return (
-    <div className={styles.root}>
-      <code className={styles.code}>{command}</code>
+    <div className={mergeClasses(styles.root, multiline && styles.lines)}>
+      <code className={mergeClasses(styles.code, multiline && styles.text)}>{text}</code>
       <Button
         appearance="subtle"
-        aria-label={t.label}
+        aria-label={label}
         className={mergeClasses(status === 'copied' && styles.copied)}
         icon={<Icon name={status === 'copied' ? 'check' : 'copy'} />}
         onClick={() => void copy()}
@@ -68,8 +82,13 @@ const Command = ({ locale }: { locale: Locale }) => {
   );
 };
 
-export const InstallCommand = ({ locale }: { locale: Locale }) => (
+/** Text with a button that copies it. */
+export const CopyText = (props: CopyTextProps) => (
   <SiteProvider>
-    <Command locale={locale} />
+    <CopyBox {...props} />
   </SiteProvider>
+);
+
+export const InstallCommand = ({ locale }: { locale: Locale }) => (
+  <CopyText text={installCommand} label={texts[locale].copy.label} locale={locale} />
 );

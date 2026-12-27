@@ -82,6 +82,24 @@ export const en = {
       'If you know Fluent UI React v9, most of it will feel familiar: slots, design tokens and makeStyles follow the same patterns.',
     link: 'Browse all components',
   },
+  ai: {
+    title: 'Your AI knows its way around, too',
+    first:
+      'The package contains a guide for AI tools: every component with all its props and a tested example. It is made from the code, so it always fits your version.',
+    second: 'These lines in the AGENTS.md or CLAUDE.md of your project are enough:',
+    copy: 'Copy the instruction for AI tools',
+    link: 'View the guide',
+    test: {
+      title: 'How many generated interfaces compile without errors',
+      of: 'of 16',
+      results: [
+        { label: 'Without the guide', value: 2 },
+        { label: 'With the guide', value: 16 },
+      ],
+      note: 'A small test: 8 tasks, 2 Claude models, one attempt each without access to the project.',
+      link: 'How we tested',
+    },
+  },
   maker: {
     title: 'Swiss made, near Lucerne',
     text: 'Alpzen UI is designed and developed by Tim Flavio Ineichen, software engineer and architect from the Lucerne region. It grew out of the same wish as the name: a bit of the calm of the Alps for software that people use all day.',

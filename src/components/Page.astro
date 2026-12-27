@@ -5,7 +5,7 @@ import type { Locale } from '../i18n';
 import Layout from '../layouts/Layout.astro';
 import { Demo } from './Demo';
 import Hike from './Hike.astro';
-import { InstallCommand } from './InstallCommand';
+import { CopyText, InstallCommand } from './InstallCommand';
 import Layers from './Layers.astro';
 import { LinkButton } from './LinkButton';
 import { MakerAvatar } from './MakerAvatar';
@@ -24,6 +24,11 @@ const github = 'https://github.com/alpzen-ch/alpzen-ui-library';
 const storybook = 'https://storybook.alpzen-group.ch/';
 const tim = locale === 'de' ? 'https://tim.alpzen-group.ch/' : 'https://tim.alpzen-group.ch/en/';
 const mail = `mailto:kontakt@alpzen-group.ch?subject=${encodeURIComponent(t.join.designers.subject)}`;
+
+const instructions = `The UI is built with @alpzen/react-components.
+Before you write or change UI, read
+node_modules/@alpzen/react-components/llms.txt
+and use only what is described there.`;
 
 const example = `import {
   AlpzenProvider,
@@ -125,6 +130,42 @@ export const App = () => (
         themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
         defaultColor={false}
       />
+    </section>
+
+    <section class="wrap section ai" id="ai" aria-labelledby="ai-title">
+      <div>
+        <h2 id="ai-title">{t.ai.title}</h2>
+        <p>{t.ai.first}</p>
+        <p>{t.ai.second}</p>
+        <CopyText client:visible text={instructions} label={t.ai.copy} locale={locale} />
+        <div class="actions">
+          <LinkButton href="/llms.txt" appearance="secondary">{t.ai.link}</LinkButton>
+        </div>
+      </div>
+      <figure class="ai-test appear">
+        <figcaption>{t.ai.test.title}</figcaption>
+        <dl>
+          {
+            t.ai.test.results.map(({ label, value }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>
+                  <strong>{value}</strong> {t.ai.test.of}
+                  <span class="ai-cells" aria-hidden="true">
+                    {Array.from({ length: 16 }, (_, index) => (
+                      <span class:list={{ filled: index < value }} />
+                    ))}
+                  </span>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p>
+          {t.ai.test.note}{' '}
+          <a href={`${github}/blob/main/docs/ai-test.md`}>{t.ai.test.link}</a>
+        </p>
+      </figure>
     </section>
 
     <section class="wrap section maker" aria-labelledby="maker-title">

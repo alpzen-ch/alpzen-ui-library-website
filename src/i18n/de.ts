@@ -85,6 +85,24 @@ export const de: Texts = {
       'Kennst du Fluent UI React v9, kommt dir das meiste bekannt vor: Slots, Design-Tokens und makeStyles folgen denselben Mustern.',
     link: 'Alle Komponenten ansehen',
   },
+  ai: {
+    title: 'Auch deine KI kennt sich aus',
+    first:
+      'Im Paket liegt eine Anleitung für KI-Werkzeuge: jede Komponente mit allen Props und einem getesteten Beispiel. Sie entsteht aus dem Code und passt darum immer zu deiner Version.',
+    second: 'Diese Zeilen in der AGENTS.md oder CLAUDE.md deines Projekts genügen:',
+    copy: 'Anweisung für KI-Werkzeuge kopieren',
+    link: 'Anleitung ansehen',
+    test: {
+      title: 'Wie viele generierte Oberflächen fehlerfrei kompilieren',
+      of: 'von 16',
+      results: [
+        { label: 'Ohne Anleitung', value: 2 },
+        { label: 'Mit Anleitung', value: 16 },
+      ],
+      note: 'Kleiner Test: 8 Aufgaben, 2 Claude-Modelle, je ein Versuch ohne Zugriff auf das Projekt.',
+      link: 'So haben wir getestet',
+    },
+  },
   maker: {
     title: 'Swiss made, bei Luzern',
     text: 'Alpzen UI wird von Tim Flavio Ineichen gestaltet und entwickelt, Software Engineer und Architekt aus der Region Luzern. Dahinter steht derselbe Wunsch wie hinter dem Namen: etwas Ruhe der Alpen für Software, die Menschen den ganzen Tag nutzen.',
