@@ -1,22 +1,27 @@
 ---
 interface Props {
   caption: string;
+  /** Only for visitors with a mouse. */
+  hint: string;
+  source: string;
 }
-const { caption } = Astro.props;
+const { caption, hint, source } = Astro.props;
 ---
 
 <div class="terrain" data-terrain>
   <canvas aria-hidden="true"></canvas>
   <span class="terrain-height" data-height hidden aria-hidden="true"></span>
-  <p class="terrain-caption">{caption}</p>
+  <p class="terrain-caption">
+    {caption}{' '}<span class="terrain-hint">{`${hint} `}</span>{source}
+  </p>
 </div>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-terrain]')!;
   const start = async () => {
     try {
-      const { startTerrain } = await import('../scripts/terrain');
-      await startTerrain(root);
+      const { startHero } = await import('../scripts/hero');
+      await startHero(root);
     } catch (error) {
       // The page is complete without the map.
       console.info('The map is not shown.', error);

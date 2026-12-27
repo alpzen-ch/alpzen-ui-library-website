@@ -1,0 +1,63 @@
+---
+import route from '../assets/route.json';
+import type { Texts } from '../i18n';
+
+interface Props {
+  texts: Texts['hike'];
+  locale: string;
+}
+const { texts, locale } = Astro.props;
+const numbers = new Intl.NumberFormat(locale === 'de' ? 'de-CH' : 'en');
+const stages = texts.stages.map((stage, i) => {
+  const part = i / (texts.stages.length - 1);
+  const height = route[Math.round(part * (route.length - 1))]![1]!;
+  return {
+    ...stage,
+    part,
+    height: numbers.format(part === 1 ? height : Math.round(height / 10) * 10),
+  };
+});
+---
+
+<div class="hike" data-hike>
+  <div class="hike-map" aria-hidden="true">
+    <canvas></canvas>
+    <span class="terrain-height" data-altitude></span>
+  </div>
+  <ol>
+    {
+      stages.map(({ name, state, text, part, height }) => (
+        <li data-stage={part}>
+          <span class="hike-state">
+            {state} · {height} m
+          </span>
+          <h3>{name}</h3>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hike]')!;
+  // Takes its full height right away, so that nothing jumps later.
+  root.toggleAttribute('data-tall', 'WebGL2RenderingContext' in window);
+  // Loads shortly before it comes into view.
+  const observer = new IntersectionObserver(
+    async ([entry]) => {
+      if (!entry!.isIntersecting) return;
+      observer.disconnect();
+      try {
+        const { startHike } = await import('../scripts/hike');
+        await startHike(root);
+      } catch (error) {
+        // The stages also work as a list.
+        console.info('The hike is not shown.', error);
+        root.removeAttribute('data-tall');
+      }
+    },
+    { rootMargin: '600px' },
+  );
+  observer.observe(root);
+</script>

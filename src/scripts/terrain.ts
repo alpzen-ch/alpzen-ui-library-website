@@ -1,13 +1,13 @@
-// The map behind the headline: the real terrain of Pilatus as contour lines. It takes its colors
-// from the theme and its spacing from the density, and only draws when something changes.
-import { Camera, Geometry, Mesh, Program, Renderer, Transform, Vec3 } from 'ogl';
+// The real terrain of Pilatus as contour lines. It takes its colors from the theme and its spacing
+// from the density. Used by the map behind the headline and by the hike.
+import { Camera, Geometry, Mesh, Program, Renderer, Transform } from 'ogl';
 import heightsUrl from '../assets/pilatus.bin?url';
 
 // One height every 50 m, in tenths of a meter. One unit of the scene is one kilometer.
 const [columns, rows, cell] = [260, 200, 0.05];
-const exaggeration = 1.7;
-const lake = 434;
-const summit = 2128;
+export const exaggeration = 1.7;
+export const lake = 434;
+export const summit = 2128;
 const lineSpacing = { compact: 50, comfortable: 100, spacious: 200 };
 
 const vertex = /* glsl */ `#version 300 es
@@ -122,16 +122,21 @@ const getSpacing = () =>
     (document.documentElement.dataset.density ?? 'comfortable') as keyof typeof lineSpacing
   ] ?? lineSpacing.comfortable;
 
-export const startTerrain = async (root: HTMLElement) => {
+let loading: Promise<Float32Array> | undefined;
+/** Heights in meters, loaded once for the whole page. */
+const loadHeights = () =>
+  (loading ??= fetch(heightsUrl).then(async (response) => {
+    if (!response.ok) throw new Error(`The terrain could not be loaded: ${response.status}`);
+    return Float32Array.from(new Uint16Array(await response.arrayBuffer()), (h) => h / 10);
+  }));
+
+/** Position in the scene, `lift` meters above the ground. */
+export const toScene = (x: number, height: number, z: number, lift = 0) =>
+  [x, (height + lift - lake) * 0.001 * exaggeration, z] as [number, number, number];
+
+export const createTerrain = async (root: HTMLElement) => {
   const canvas = root.querySelector('canvas')!;
-  const label = root.querySelector<HTMLElement>('[data-height]')!;
-  const area = root.parentElement!;
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-
-  const response = await fetch(heightsUrl);
-  if (!response.ok) throw new Error(`The terrain could not be loaded: ${response.status}`);
-  const heights = Float32Array.from(new Uint16Array(await response.arrayBuffer()), (h) => h / 10);
-
+  const heights = await loadHeights();
   const renderer = new Renderer({
     canvas,
     dpr: Math.min(devicePixelRatio, 2),
@@ -147,8 +152,8 @@ export const startTerrain = async (root: HTMLElement) => {
     uLine: { value: [0, 0, 0] },
     uWater: { value: [1, 1, 1] },
     uAccent: { value: [0, 0, 0] },
-    uRise: { value: 0 },
-    uReveal: { value: lake },
+    uRise: { value: 1 },
+    uReveal: { value: summit + 100 },
     uSpacingFrom: { value: getSpacing() },
     uSpacingTo: { value: getSpacing() },
     uSpacingMix: { value: 1 },
@@ -156,23 +161,15 @@ export const startTerrain = async (root: HTMLElement) => {
     uMarkedStrength: { value: 0 },
   };
   const scene = new Transform();
-  new Mesh(gl, {
-    geometry: createGeometry(gl, heights),
+  const geometry = createGeometry(gl, heights);
+  const ground = new Mesh(gl, {
+    geometry,
     program: new Program(gl, { vertex, fragment, uniforms, cullFace: false }),
     // The shader turns meters into kilometers, which the check for visibility does not know.
     frustumCulled: false,
-  }).setParent(scene);
+  });
+  ground.setParent(scene);
   const camera = new Camera(gl, { fov: 27, near: 1, far: 60 });
-
-  // Values that move towards their target.
-  const current = { rise: 0, spacing: 1, marked: 0, turn: 0, tilt: 0, scroll: 0 };
-  const target = { rise: 1, spacing: 1, marked: 0, turn: 0, tilt: 0, scroll: 0 };
-  const speed = { rise: 1.6, spacing: 5, marked: 9, turn: 3, tilt: 3, scroll: 8 };
-
-  let frame = 0;
-  let before = 0;
-  let visible = true;
-  const pointer = { x: 0, y: 0, inside: false };
 
   const heightAt = (x: number, z: number) => {
     const column = x / cell + (columns - 1) / 2;
@@ -186,78 +183,6 @@ export const startTerrain = async (root: HTMLElement) => {
     );
   };
 
-  const numbers = new Intl.NumberFormat(document.documentElement.lang === 'de' ? 'de-CH' : 'en');
-
-  /** Marks the height under the pointer all around the mountain. */
-  const mark = () => {
-    const box = canvas.getBoundingClientRect();
-    const x = ((pointer.x - box.left) / box.width) * 2 - 1;
-    const y = 1 - ((pointer.y - box.top) / box.height) * 2;
-    let found: number | undefined;
-    if (pointer.inside && Math.abs(x) < 1 && Math.abs(y) < 1) {
-      const from = camera.position;
-      const ray = new Vec3(x, y, 0.5);
-      camera.unproject(ray);
-      ray.sub(from).normalize();
-      for (let distance = 6; distance < 34; distance += 0.04) {
-        const height = heightAt(from.x + ray.x * distance, from.z + ray.z * distance);
-        if (height === undefined) continue;
-        const ground = (height - lake) * 0.001 * exaggeration * current.rise;
-        if (from.y + ray.y * distance <= ground) {
-          found = height;
-          break;
-        }
-      }
-    }
-    if (found === undefined || found < lake + 5) {
-      target.marked = 0;
-      label.hidden = true;
-      return;
-    }
-    target.marked = 1;
-    uniforms.uMarked.value = found;
-    label.hidden = false;
-    label.textContent = `${numbers.format(Math.round(found))} m`;
-    label.style.translate = `${pointer.x - box.left + 14}px ${pointer.y - box.top - 34}px`;
-  };
-
-  const draw = (now: number) => {
-    const seconds = Math.min(0.05, (now - before) / 1000);
-    before = now;
-    let moving = false;
-    for (const name of Object.keys(current) as (keyof typeof current)[]) {
-      const rest = target[name] - current[name];
-      if (still.matches || Math.abs(rest) < 0.0005) current[name] = target[name];
-      else {
-        current[name] += rest * (1 - Math.exp(-seconds * speed[name]));
-        moving = true;
-      }
-    }
-    uniforms.uRise.value = current.rise;
-    uniforms.uReveal.value = lake + (summit + 100 - lake) * current.rise;
-    uniforms.uSpacingMix.value = current.spacing;
-    uniforms.uMarkedStrength.value = current.marked;
-
-    // Seen from the north-east, where Lucerne is. Scrolling leads to the view from above.
-    const angle = 0.52 + current.turn * 0.1;
-    const pitch = 0.3 + current.tilt * 0.05 + current.scroll * 0.8;
-    const away = canvas.clientWidth < 600 ? 19 : 17;
-    camera.position.set(
-      Math.sin(angle) * Math.cos(pitch) * away,
-      Math.sin(pitch) * away,
-      -Math.cos(angle) * Math.cos(pitch) * away,
-    );
-    camera.lookAt([0, 0.7, 0]);
-    if (pointer.inside) mark();
-    renderer.render({ scene, camera });
-    frame = moving && visible ? requestAnimationFrame(draw) : 0;
-  };
-  const redraw = () => {
-    if (frame || !visible) return;
-    before = performance.now();
-    frame = requestAnimationFrame(draw);
-  };
-
   const readColors = createColorReader();
   const updateTheme = () => {
     const [r, g, b] = readColors('colorNeutralBackground2') as [number, number, number];
@@ -266,56 +191,72 @@ export const startTerrain = async (root: HTMLElement) => {
     uniforms.uLine.value = readColors('colorBrandStroke1');
     uniforms.uWater.value = readColors('colorBrandBackgroundSubtle');
     uniforms.uAccent.value = readColors('colorBrandForeground1');
-    const spacing = getSpacing();
-    if (spacing !== uniforms.uSpacingTo.value) {
-      uniforms.uSpacingFrom.value = uniforms.uSpacingTo.value;
-      uniforms.uSpacingTo.value = spacing;
-      current.spacing = 0;
-    }
-    redraw();
-  };
-  const updateSize = () => {
-    renderer.setSize(root.clientWidth, root.clientHeight);
-    // The size belongs to the style sheet.
-    canvas.style.removeProperty('width');
-    canvas.style.removeProperty('height');
-    camera.perspective({ aspect: root.clientWidth / Math.max(1, root.clientHeight) });
-    redraw();
-  };
-  const updateScroll = () => {
-    target.scroll = still.matches ? 0 : Math.min(1, scrollY / Math.max(1, area.offsetHeight));
-    redraw();
   };
 
-  updateTheme();
-  updateSize();
-  updateScroll();
-  new ResizeObserver(updateSize).observe(root);
-  new MutationObserver(updateTheme).observe(document.documentElement, {
-    attributeFilter: ['data-scheme', 'data-brand', 'data-density'],
-  });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateTheme);
-  addEventListener('scroll', updateScroll, { passive: true });
-  new IntersectionObserver(([entry]) => {
-    visible = entry!.isIntersecting;
-    redraw();
-  }).observe(root);
-
-  area.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    Object.assign(pointer, { x: event.clientX, y: event.clientY, inside: true });
-    if (!still.matches) {
-      target.turn = (event.clientX / innerWidth) * 2 - 1;
-      target.tilt = (event.clientY / innerHeight) * 2 - 1;
-    }
-    redraw();
-  });
-  area.addEventListener('pointerleave', () => {
-    pointer.inside = false;
-    label.hidden = true;
-    Object.assign(target, { marked: 0, turn: 0, tilt: 0 });
-    redraw();
-  });
-  canvas.addEventListener('webglcontextlost', () => root.removeAttribute('data-ready'));
-  root.dataset.ready = '';
+  return {
+    canvas,
+    renderer,
+    gl,
+    scene,
+    geometry,
+    camera,
+    uniforms,
+    heightAt,
+    /** Calls back now, and whenever the theme or the size changes or the page scrolls. */
+    watch: (on: { theme: () => void; scroll: () => void; visible: (value: boolean) => void }) => {
+      const theme = () => {
+        updateTheme();
+        on.theme();
+      };
+      const size = () => {
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+        // The size belongs to the style sheet.
+        canvas.style.removeProperty('width');
+        canvas.style.removeProperty('height');
+        camera.perspective({ aspect: gl.canvas.width / Math.max(1, gl.canvas.height) });
+        on.scroll();
+      };
+      theme();
+      size();
+      new ResizeObserver(size).observe(canvas);
+      new MutationObserver(theme).observe(document.documentElement, {
+        attributeFilter: ['data-scheme', 'data-brand', 'data-density'],
+      });
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+      addEventListener('scroll', on.scroll, { passive: true });
+      new IntersectionObserver(([entry]) => on.visible(entry!.isIntersecting)).observe(canvas);
+      canvas.addEventListener('webglcontextlost', () => root.removeAttribute('data-ready'));
+      root.dataset.ready = '';
+    },
+  };
 };
+
+/** Values that move towards their target. Returns false when all of them have arrived. */
+export const createMotion = <Name extends string>(
+  start: Record<Name, number>,
+  speed: Record<Name, number>,
+) => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const current = { ...start };
+  const target = { ...start };
+  return {
+    current,
+    target,
+    still,
+    step: (seconds: number) => {
+      let moving = false;
+      for (const name of Object.keys(current) as Name[]) {
+        const rest = target[name] - current[name];
+        if (still.matches || Math.abs(rest) < 0.0005) current[name] = target[name];
+        else {
+          current[name] += rest * (1 - Math.exp(-seconds * speed[name]));
+          moving = true;
+        }
+      }
+      return moving;
+    },
+  };
+};
+
+export const isDark = () => getComputedStyle(document.documentElement).colorScheme === 'dark';
+export { getSpacing };

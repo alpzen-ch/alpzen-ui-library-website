@@ -4,6 +4,7 @@ import { paths, texts } from '../i18n';
 import type { Locale } from '../i18n';
 import Layout from '../layouts/Layout.astro';
 import { Demo } from './Demo';
+import Hike from './Hike.astro';
 import { InstallCommand } from './InstallCommand';
 import Layers from './Layers.astro';
 import { LinkButton } from './LinkButton';
@@ -70,7 +71,7 @@ export const App = () => (
 
   <main id="main" tabindex="-1">
     <div class="hero">
-      <Terrain caption={t.hero.caption} />
+      <Terrain caption={t.hero.caption} hint={t.hero.hint} source={t.hero.source} />
       <section class="hero-text wrap">
         <h1>{t.hero.title}</h1>
         <p class="lead">{t.hero.lead}</p>
@@ -137,6 +138,12 @@ export const App = () => (
         </div>
         <LinkButton href={tim} appearance="secondary">{t.maker.link}</LinkButton>
       </div>
+    </section>
+
+    <section class="wrap section" aria-labelledby="hike-title">
+      <h2 id="hike-title">{t.hike.title}</h2>
+      <p class="intro">{t.hike.text}</p>
+      <Hike texts={t.hike} locale={locale} />
     </section>
 
     <section class="wrap section" id="join" aria-labelledby="join-title">

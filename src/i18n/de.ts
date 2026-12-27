@@ -10,8 +10,9 @@ export const de: Texts = {
     // With a hyphen that does not break.
     title: 'React‑Komponenten für ruhige, klare Produkte',
     lead: 'Kostenlos und Open Source, mit hellem und dunklem Theme, deinen Markenfarben und drei Dichten. Swiss made, und gleich hier zum Ausprobieren.',
-    caption:
-      'Der Pilatus, unser Hausberg. Theme, Marke und Dichte verändern auch die Karte. Höhendaten © swisstopo',
+    caption: 'Der Pilatus, unser Hausberg.',
+    hint: 'Zeig darauf, und der Nebel lichtet sich.',
+    source: 'Höhendaten © swisstopo',
   },
   demoTitle: 'Beispiel zum Ausprobieren',
   playground: {
@@ -89,6 +90,37 @@ export const de: Texts = {
     text: 'Alpzen UI wird von Tim Flavio Ineichen gestaltet und entwickelt, Software Engineer und Architekt aus der Region Luzern. Dahinter steht derselbe Wunsch wie hinter dem Namen: etwas Ruhe der Alpen für Software, die Menschen den ganzen Tag nutzen.',
     role: 'Entwickelt Alpzen UI',
     link: 'Mehr über Tim',
+  },
+  hike: {
+    title: 'Der Weg zum Gipfel',
+    text: 'Wir sind bei der ersten Etappe. Die Reihenfolge kann sich noch ändern, vor allem, wenn du eine übernimmst.',
+    stages: [
+      {
+        state: 'Erreicht',
+        name: '0.1 – Los gehts',
+        text: 'Die Basis steht: Themes, Dichten, Barrierefreiheit und ein erster Satz Komponenten.',
+      },
+      {
+        state: 'Als Nächstes',
+        name: 'Raus in echte Produkte',
+        text: 'Menschen bauen damit und sagen uns, wo es klemmt. Das entscheidet, was zuerst kommt.',
+      },
+      {
+        state: 'Danach',
+        name: 'Figma-Kit und Icons',
+        text: 'Damit Design und Code dieselbe Sprache sprechen. Hier suchen wir dich.',
+      },
+      {
+        state: 'Weiter oben',
+        name: 'Von vielen getragen',
+        text: 'Mehr Menschen, die gestalten, bauen und mitentscheiden. Eine gute Library hängt nicht an einer Person.',
+      },
+      {
+        state: 'Der Gipfel',
+        name: '1.0 – Etwas, worauf du zählen kannst',
+        text: 'Eine stabile API und Updates ohne Überraschungen. Die Aussicht dürfte gut sein von da oben.',
+      },
+    ],
   },
   join: {
     title: 'Bau mit',

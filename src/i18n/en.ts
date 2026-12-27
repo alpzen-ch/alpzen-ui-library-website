@@ -7,8 +7,9 @@ export const en = {
   hero: {
     title: 'React components for calm, clear products',
     lead: 'Free and open source, with light and dark theme, your brand colors and three densities. Swiss made, and ready to try on this page.',
-    caption:
-      'Mount Pilatus, our local mountain. Theme, brand and density change the map as well. Elevation data © swisstopo',
+    caption: 'Mount Pilatus, our local mountain.',
+    hint: 'Point at it to clear the fog.',
+    source: 'Elevation data © swisstopo',
   },
   demoTitle: 'Live example',
   playground: {
@@ -86,6 +87,37 @@ export const en = {
     text: 'Alpzen UI is designed and developed by Tim Flavio Ineichen, software engineer and architect from the Lucerne region. It grew out of the same wish as the name: a bit of the calm of the Alps for software that people use all day.',
     role: 'Creator of Alpzen UI',
     link: 'More about Tim',
+  },
+  hike: {
+    title: 'The way to the top',
+    text: 'We are at the first stage. The order can still change, above all if you take one on.',
+    stages: [
+      {
+        state: 'Reached',
+        name: '0.1 – Off we go',
+        text: 'The base is there: themes, densities, accessibility and a first set of components.',
+      },
+      {
+        state: 'Next',
+        name: 'Out into real products',
+        text: 'People build with it and tell us where it hurts. That decides what comes first.',
+      },
+      {
+        state: 'After that',
+        name: 'Figma kit and icons',
+        text: 'So that design and code speak the same language. We are looking for you here.',
+      },
+      {
+        state: 'Further up',
+        name: 'Carried by many',
+        text: 'More people who design, build and decide. A good library does not depend on one person.',
+      },
+      {
+        state: 'The top',
+        name: '1.0 – Something to rely on',
+        text: 'A stable API and updates without surprises. The view should be good from up there.',
+      },
+    ],
   },
   join: {
     title: 'Build it with us',

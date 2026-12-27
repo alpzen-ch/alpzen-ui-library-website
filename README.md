@@ -34,10 +34,13 @@ git rm -r vendor
   `--site-…` variables. Attributes of `<html>` choose between them, so nothing flashes.
 - **Languages:** `src/i18n` has all texts, English at `/` and German at `/de/`. Both pages use
   `src/components/Page.astro`, and a missing translation is a type error.
-- **The map:** `src/scripts/terrain.ts` draws the terrain of Mount Pilatus with
-  [OGL](https://github.com/oframe/ogl), a small WebGL library. Colors come from the theme, the spacing of
-  the lines from the density. It only draws when something changes. Without WebGL 2, the page works
-  without it. `scripts/build-terrain.mjs` made the heights from swissALTI3D, © swisstopo.
+- **The mountain:** `src/scripts` draws the terrain of Mount Pilatus with
+  [OGL](https://github.com/oframe/ogl), a small WebGL library. `terrain.ts` has the contour lines, whose
+  colors come from the theme and whose spacing comes from the density. `hero.ts` and `weather.ts` add the
+  map behind the headline with sun, moon, lights and fog. `hike.ts` is the way through the roadmap.
+  Without WebGL 2, the page works without them.
+- **Its data:** `scripts/build-terrain.mjs` made the heights from swissALTI3D, © swisstopo.
+  `scripts/build-route.mjs` calculates the way up from them. It is not an official trail.
 - **Motion:** in CSS where possible, and none of it with `prefers-reduced-motion`.
 - **Islands:** every React island is wrapped in `SiteProvider`, which passes these variables to the
   components.
