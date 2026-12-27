@@ -73,7 +73,7 @@ export const de: Texts = {
       },
       {
         title: 'Jung, und ehrlich dabei',
-        text: 'Das ist Version 0.1. Sie ist in Chromium, Firefox und WebKit getestet, aber die API kann sich noch ändern. Brauchst du heute etwas Grosses und Bewährtes, nimm Fluent UI.',
+        text: 'Das ist Version 0.2. Sie ist in Chromium, Firefox und WebKit getestet, aber die API kann sich noch ändern. Brauchst du heute etwas Grosses und Bewährtes, nimm Fluent UI.',
       },
     ],
   },

@@ -70,7 +70,7 @@ export const en = {
       },
       {
         title: 'Early, and open about it',
-        text: 'This is version 0.1. It is tested in Chromium, Firefox and WebKit, but the API can still change. If you need a large, proven set today, take Fluent UI.',
+        text: 'This is version 0.2. It is tested in Chromium, Firefox and WebKit, but the API can still change. If you need a large, proven set today, take Fluent UI.',
       },
     ],
   },
