@@ -9,6 +9,8 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/og.png', Astro.site).href;
 const swatches = Object.entries(brands).map(([name, ramp]) => `--brand-${name}:${ramp[90]}`);
 const styles = `${themeStyles}\n:root{${swatches.join(';')}}`;
 ---
@@ -21,10 +23,16 @@ const styles = `${themeStyles}\n:root{${swatches.join(';')}}`;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href={url} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:inline set:html={styles}></style>
     <Fragment set:html={getComponentStyles()} />

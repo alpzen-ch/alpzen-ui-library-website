@@ -37,4 +37,10 @@ git rm -r vendor
 - **Styles of the components:** `src/lib/componentStyles.tsx` puts them into the `<head>` during the
   build. Add new islands to its list, otherwise they have no styles until React starts.
 
-Before the site goes live, set `site` in `astro.config.mjs` and add an Open Graph image.
+## Going live
+
+Every push to `main` publishes the site to GitHub Pages at <https://ui.alpzen-group.ch>. In the settings
+of the repository, the source of Pages has to be "GitHub Actions" and the custom domain
+`ui.alpzen-group.ch`. The address is also set as `site` in `astro.config.mjs`.
+
+`public/og.png` is the picture that shows up when someone shares the link.
