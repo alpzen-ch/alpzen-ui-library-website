@@ -15,7 +15,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@alpzen/react-components": "file:vendor/alpzen-react-components-0.1.0.tgz",
+    "@alpzen/react-components": "^0.1.0",
     "@astrojs/react": "^7.1.11",
     "@fontsource-variable/inter": "^6.0.1",
     "astro": "^7.5.3",

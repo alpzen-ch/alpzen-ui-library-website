@@ -580,6 +580,13 @@ main:focus {
   }
 }
 
+.lost {
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  min-height: 90vh;
+}
+
 /* Motion. Without support, or if someone prefers less of it, everything is simply there. */
 @media (prefers-reduced-motion: no-preference) {
   html {

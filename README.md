@@ -3,9 +3,6 @@
 One page about the [Alpzen UI Library](https://github.com/alpzen-ch/alpzen-ui-library), made with
 [Astro](https://astro.build) and the components themselves.
 
-> **Do not publish the site before `@alpzen/react-components` is on npm.** The install command on the
-> page does not work until then.
-
 ## Development
 
 Requires Node.js 24.
@@ -16,16 +13,6 @@ npm run dev      # http://localhost:4321
 npm run check    # types
 npm run build    # static files in dist/
 npm run format
-```
-
-## Version of the library
-
-Until the first release, the library comes from a file in `vendor/`. After it, use npm:
-
-```sh
-npm uninstall @alpzen/react-components
-npm install @alpzen/react-components
-git rm -r vendor
 ```
 
 ## How it works
