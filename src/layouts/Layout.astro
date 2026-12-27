@@ -2,21 +2,25 @@
 import '@fontsource-variable/inter';
 import '../styles/site.css';
 import { getComponentStyles } from '../lib/componentStyles';
+import { paths, texts } from '../i18n';
+import type { Locale } from '../i18n';
 import { brands, themeStyles } from '../lib/themes';
 
 interface Props {
-  title: string;
-  description: string;
+  locale: Locale;
 }
-const { title, description } = Astro.props;
-const url = new URL(Astro.url.pathname, Astro.site).href;
-const image = new URL('/og.png', Astro.site).href;
+const { locale } = Astro.props;
+const { title, description } = texts[locale];
+const other = locale === 'en' ? 'de' : 'en';
+const toUrl = (path: string) => new URL(path, Astro.site).href;
+const url = toUrl(paths[locale]);
+const image = toUrl(`/og-${locale}.png`);
 const swatches = Object.entries(brands).map(([name, ramp]) => `--brand-${name}:${ramp[90]}`);
 const styles = `${themeStyles}\n:root{${swatches.join(';')}}`;
 ---
 
 <!doctype html>
-<html lang="en" data-density="comfortable">
+<html lang={locale} data-density="comfortable">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,6 +28,14 @@ const styles = `${themeStyles}\n:root{${swatches.join(';')}}`;
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href={url} />
+    {
+      Object.entries(paths).map(([language, path]) => (
+        <link rel="alternate" hreflang={language} href={toUrl(path)} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={toUrl(paths.en)} />
+    <meta property="og:locale" content={locale === 'de' ? 'de_CH' : 'en_US'} />
+    <meta property="og:locale:alternate" content={other === 'de' ? 'de_CH' : 'en_US'} />
     <meta property="og:url" content={url} />
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />

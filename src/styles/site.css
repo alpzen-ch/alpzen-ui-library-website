@@ -32,7 +32,8 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
   font-weight: 600;
   letter-spacing: -0.025em;
@@ -46,6 +47,10 @@ h1 {
 h2 {
   font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
   line-height: 1.2;
+}
+h3 {
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
 }
 p {
   margin: 0;
@@ -103,10 +108,20 @@ main:focus {
   margin-inline-end: -8px;
 }
 /* On phones, the links at the end of the page lead there. */
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .wide-only {
     display: none;
   }
+}
+.language {
+  padding: 6px 12px;
+  color: var(--site-colorNeutralForeground2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.language:hover {
+  text-decoration: underline;
 }
 .logo {
   display: flex;
@@ -118,25 +133,106 @@ main:focus {
   text-decoration: none;
 }
 
+.header {
+  position: relative;
+  z-index: 1;
+}
 .hero {
+  position: relative;
+}
+.hero-text {
+  position: relative;
   display: grid;
   justify-items: start;
   gap: 24px;
-  padding-block: clamp(48px, 9vw, 104px) clamp(40px, 6vw, 64px);
+  padding-block: clamp(40px, 7vw, 88px) 32px;
+}
+.terrain {
+  position: relative;
+}
+.terrain[hidden] {
+  display: none;
+}
+.terrain canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.terrain[data-ready] canvas {
+  opacity: 1;
+}
+.terrain-caption {
+  color: var(--site-colorNeutralForeground3);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.terrain-height {
+  position: absolute;
+  inset: 0 auto auto 0;
+  padding: 2px 8px;
+  color: var(--site-colorNeutralForegroundOnBrand);
+  background: var(--site-colorBrandBackground);
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.terrain-height[hidden] {
+  display: none;
+}
+@media (max-width: 899px) {
+  .hero {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .terrain canvas {
+    height: 260px;
+  }
+  .terrain-caption {
+    padding: 0 24px 32px;
+  }
+}
+@media (min-width: 900px) {
+  .hero-text {
+    align-content: center;
+    min-height: min(560px, 66vh);
+  }
+  .hero-text > * {
+    max-width: 560px;
+  }
+  /* Reaches behind the header and the example, and fades out towards the text. */
+  .terrain {
+    position: absolute;
+    inset: -72px 0 -48px 34%;
+  }
+  .terrain canvas {
+    mask-image:
+      linear-gradient(to right, transparent, #000 38%),
+      linear-gradient(to top, transparent, #000 30%);
+    mask-composite: intersect;
+  }
+  .terrain-caption {
+    position: absolute;
+    inset: auto max(24px, calc((100vw - 1120px) / 2 + 24px)) 64px auto;
+    max-width: 38ch;
+    text-align: end;
+  }
 }
 .lead {
   color: var(--site-colorNeutralForeground2);
   font-size: 1.125rem;
 }
 /* Islands are inline elements, which would not take the width of the grid. */
-.hero astro-island {
+.hero-text astro-island {
   display: block;
   max-width: 100%;
 }
 
-.reasons,
-.code,
-.status {
+.section {
+  scroll-margin-top: -32px;
   padding-block-start: clamp(72px, 11vw, 128px);
 }
 .reasons dl {
@@ -165,6 +261,17 @@ main:focus {
   .code {
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   }
+}
+.demo {
+  position: relative;
+}
+.intro {
+  margin-top: 12px;
+  color: var(--site-colorNeutralForeground2);
+}
+
+.code .actions {
+  margin-top: 24px;
 }
 .code p {
   margin-top: 16px;
@@ -195,12 +302,65 @@ main:focus {
   }
 }
 
-.status {
+.maker {
   display: grid;
   gap: 16px;
 }
-.status p {
+.maker p {
   color: var(--site-colorNeutralForeground2);
+}
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 8px;
+}
+.person strong,
+.person-role {
+  display: block;
+}
+.person strong {
+  font-weight: 600;
+}
+.person-role {
+  color: var(--site-colorNeutralForeground3);
+  font-size: 0.875rem;
+}
+
+.join {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 24px;
+  margin-top: 40px;
+}
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(24px, 3vw, 36px);
+  background: var(--site-colorNeutralBackground1);
+  border-radius: var(--site-borderRadiusXLarge);
+  corner-shape: superellipse(1.4);
+  box-shadow: var(--site-elevationCard);
+}
+.invite h3 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+.invite p {
+  color: var(--site-colorNeutralForeground2);
+}
+.invite ul {
+  margin: 0;
+  padding-inline-start: 1.2em;
+}
+.invite li::marker {
+  color: var(--site-colorBrandStroke1);
+}
+.invite .actions {
+  margin-top: auto;
+  padding-top: 12px;
 }
 .actions {
   display: flex;
@@ -221,4 +381,161 @@ main:focus {
 .footer nav {
   display: flex;
   gap: 24px;
+}
+
+/* One button in three sheets. The gap between them grows while the section scrolls into view. */
+@property --gap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 84px;
+}
+.layers {
+  display: grid;
+  gap: 24px 64px;
+  align-items: center;
+  margin-top: 40px;
+}
+@media (min-width: 900px) {
+  .layers {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+.layers ol {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layers li p {
+  margin-top: 4px;
+  color: var(--site-colorNeutralForeground2);
+}
+.layers code {
+  margin-inline-start: 6px;
+  color: var(--site-colorBrandForeground2);
+  font: 500 0.875rem var(--site-fontFamilyMonospace);
+}
+.layers-stage {
+  display: grid;
+  place-items: center;
+  height: 400px;
+  overflow: clip;
+}
+.layers-stack {
+  position: relative;
+  width: 280px;
+  height: 180px;
+  transform: translateY(calc(var(--gap) * 0.8)) rotateX(56deg) rotateZ(-36deg);
+  transform-style: preserve-3d;
+}
+.sheet {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--site-colorBrandStrokeSubtle);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--site-colorNeutralBackground1) 72%, transparent);
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.sheet-styles {
+  box-shadow: var(--site-elevationCard);
+}
+.sheet-markup {
+  transform: translateZ(var(--gap));
+}
+.sheet-behavior {
+  transform: translateZ(calc(var(--gap) * 2));
+}
+.part {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 52px;
+  border-radius: 12px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.sheet-styles .part {
+  background: var(--site-colorBrandBackground);
+}
+.sheet-markup .part {
+  color: var(--site-colorNeutralForeground1);
+  outline: 1.5px dashed var(--site-colorBrandStroke1);
+}
+.sheet-behavior .part {
+  outline: 3px solid var(--site-colorStrokeFocus);
+  outline-offset: 4px;
+}
+/* Pointing at a text shows the sheet it is about. */
+.layers:has([data-layer='styles']:hover) .sheet-styles,
+.layers:has([data-layer='markup']:hover) .sheet-markup,
+.layers:has([data-layer='behavior']:hover) .sheet-behavior {
+  border-color: var(--site-colorBrandStroke1);
+  background: var(--site-colorBrandBackgroundSubtle);
+}
+
+/* Motion. Without support, or if someone prefers less of it, everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .hero-text > * {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .hero-text > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .hero-text > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  @supports (animation-timeline: view()) {
+    .appear {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .layers-stage {
+      view-timeline: --layers;
+    }
+    .layers-stack {
+      animation: open linear both;
+      animation-timeline: --layers;
+      animation-range: entry 60% cover 52%;
+    }
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    animation: spread 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes open {
+  from {
+    --gap: 0px;
+  }
+  to {
+    --gap: 84px;
+  }
+}
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--from-x) var(--from-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--from-x) var(--from-y));
+  }
 }

@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Demo } from '../components/Demo';
 import { InstallCommand } from '../components/InstallCommand';
 import { LinkButton } from '../components/LinkButton';
+import { MakerAvatar } from '../components/MakerAvatar';
 import { SchemeButton } from '../components/SchemeButton';
 import { renderer } from './SiteProvider';
 
@@ -15,13 +16,14 @@ import { renderer } from './SiteProvider';
 export const getComponentStyles = (): string => {
   renderToStaticMarkup(
     <>
-      <Demo />
-      <InstallCommand />
-      <SchemeButton />
+      <Demo locale="en" />
+      <InstallCommand locale="en" />
+      <SchemeButton locale="en" />
       {(['primary', 'secondary', 'subtle'] as const).map((appearance) => (
         <LinkButton key={appearance} href="/" appearance={appearance} size="large" />
       ))}
       <LinkButton href="/" appearance="subtle" />
+      <MakerAvatar />
     </>,
   );
   return renderToStaticMarkup(<>{renderToStyleElements(renderer)}</>);

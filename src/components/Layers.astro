@@ -1,0 +1,31 @@
+---
+interface Props {
+  layers: readonly { name: string; code: string; text: string }[];
+  button: string;
+}
+const { layers, button } = Astro.props;
+const kinds = ['behavior', 'markup', 'styles'];
+---
+
+<div class="layers">
+  <ol>
+    {
+      layers.map(({ name, code, text }, i) => (
+        <li data-layer={kinds[i]}>
+          <h3>
+            {name} <code>{code}</code>
+          </h3>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  {/* One button, taken apart. Closed, the three sheets show the finished button. */}
+  <div class="layers-stage" aria-hidden="true">
+    <div class="layers-stack">
+      <div class="sheet sheet-styles"><span class="part"></span></div>
+      <div class="sheet sheet-markup"><span class="part">{button}</span></div>
+      <div class="sheet sheet-behavior"><span class="part"></span></div>
+    </div>
+  </div>
+</div>

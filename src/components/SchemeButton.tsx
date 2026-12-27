@@ -1,4 +1,6 @@
 import { Button, makeStyles } from '@alpzen/react-components';
+import { texts } from '../i18n';
+import type { Locale } from '../i18n';
 import { setSetting } from '../lib/settings';
 import { SiteProvider } from '../lib/SiteProvider';
 import { Icon } from './Icon';
@@ -9,12 +11,12 @@ const useStyles = makeStyles({
   moon: { display: 'var(--site-show-moon)' },
 });
 
-const Toggle = () => {
+const Toggle = ({ locale }: { locale: Locale }) => {
   const styles = useStyles();
   return (
     <Button
       appearance="subtle"
-      aria-label="Switch between light and dark"
+      aria-label={texts[locale].scheme}
       icon={
         <>
           <span className={styles.sun}>
@@ -33,8 +35,8 @@ const Toggle = () => {
   );
 };
 
-export const SchemeButton = () => (
+export const SchemeButton = ({ locale }: { locale: Locale }) => (
   <SiteProvider>
-    <Toggle />
+    <Toggle locale={locale} />
   </SiteProvider>
 );

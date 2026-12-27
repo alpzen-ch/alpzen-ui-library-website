@@ -1,0 +1,29 @@
+---
+interface Props {
+  caption: string;
+}
+const { caption } = Astro.props;
+---
+
+<div class="terrain" data-terrain>
+  <canvas aria-hidden="true"></canvas>
+  <span class="terrain-height" data-height hidden aria-hidden="true"></span>
+  <p class="terrain-caption">{caption}</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-terrain]')!;
+  const start = async () => {
+    try {
+      const { startTerrain } = await import('../scripts/terrain');
+      await startTerrain(root);
+    } catch (error) {
+      // The page is complete without the map.
+      console.info('The map is not shown.', error);
+      root.hidden = true;
+    }
+  };
+  // The text and the controls come first.
+  if ('requestIdleCallback' in window) requestIdleCallback(() => void start(), { timeout: 1500 });
+  else setTimeout(() => void start(), 200);
+</script>

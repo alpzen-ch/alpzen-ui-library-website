@@ -1,5 +1,7 @@
 import { Button, makeStyles, mergeClasses, tokens } from '@alpzen/react-components';
 import { useEffect, useState } from 'react';
+import { texts } from '../i18n';
+import type { Locale } from '../i18n';
 import { SiteProvider } from '../lib/SiteProvider';
 import { Icon } from './Icon';
 
@@ -30,7 +32,8 @@ const useStyles = makeStyles({
   copied: { color: tokens.colorSuccessForeground },
 });
 
-const Command = () => {
+const Command = ({ locale }: { locale: Locale }) => {
+  const t = texts[locale].copy;
   const styles = useStyles();
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   useEffect(() => {
@@ -52,21 +55,21 @@ const Command = () => {
       <code className={styles.code}>{command}</code>
       <Button
         appearance="subtle"
-        aria-label="Copy the install command"
+        aria-label={t.label}
         className={mergeClasses(status === 'copied' && styles.copied)}
         icon={<Icon name={status === 'copied' ? 'check' : 'copy'} />}
         onClick={() => void copy()}
       />
       <span role="status" className="visually-hidden">
-        {status === 'copied' && 'Copied'}
-        {status === 'failed' && 'Copying is blocked. Select the text instead.'}
+        {status === 'copied' && t.done}
+        {status === 'failed' && t.failed}
       </span>
     </div>
   );
 };
 
-export const InstallCommand = () => (
+export const InstallCommand = ({ locale }: { locale: Locale }) => (
   <SiteProvider>
-    <Command />
+    <Command locale={locale} />
   </SiteProvider>
 );

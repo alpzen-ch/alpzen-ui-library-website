@@ -1,0 +1,176 @@
+---
+import { Code } from 'astro:components';
+import { paths, texts } from '../i18n';
+import type { Locale } from '../i18n';
+import Layout from '../layouts/Layout.astro';
+import { Demo } from './Demo';
+import { InstallCommand } from './InstallCommand';
+import Layers from './Layers.astro';
+import { LinkButton } from './LinkButton';
+import { MakerAvatar } from './MakerAvatar';
+import { SchemeButton } from './SchemeButton';
+import Terrain from './Terrain.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = texts[locale];
+const other = locale === 'en' ? 'de' : 'en';
+
+const github = 'https://github.com/alpzen-ch/alpzen-ui-library';
+const storybook = 'https://storybook.alpzen-group.ch/';
+const tim = locale === 'de' ? 'https://tim.alpzen-group.ch/' : 'https://tim.alpzen-group.ch/en/';
+const mail = `mailto:kontakt@alpzen-group.ch?subject=${encodeURIComponent(t.join.designers.subject)}`;
+
+const example = `import {
+  AlpzenProvider,
+  Button,
+  createLightTheme,
+  Field,
+  Input,
+} from '@alpzen/react-components';
+
+const theme = createLightTheme(yourBrandColors);
+
+export const App = () => (
+  <AlpzenProvider theme={theme} density="compact">
+    <Field label="Email" required validationMessage={error}>
+      <Input
+        type="email"
+        value={email}
+        onChange={(_, data) => setEmail(data.value)}
+      />
+    </Field>
+    <Button appearance="primary">Save</Button>
+  </AlpzenProvider>
+);`;
+---
+
+<Layout locale={locale}>
+  <a class="skip-link" href="#main">{t.skip}</a>
+  <header class="header wrap">
+    <a class="logo" href={paths[locale]}>
+      <img src="/favicon.svg" alt="" width="28" height="28" />
+      Alpzen UI
+    </a>
+    <nav aria-label={t.nav.main}>
+      <span class="wide-only">
+        <LinkButton href="#join" appearance="subtle">{t.nav.join}</LinkButton>
+        <LinkButton href={storybook} appearance="subtle">Storybook</LinkButton>
+        <LinkButton href={github} appearance="subtle">GitHub</LinkButton>
+      </span>
+      <a class="language" href={paths[other]} hreflang={other} lang={other}>
+        {other === 'de' ? 'Deutsch' : 'English'}
+      </a>
+      <SchemeButton client:load locale={locale} />
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="hero">
+      <Terrain caption={t.hero.caption} />
+      <section class="hero-text wrap">
+        <h1>{t.hero.title}</h1>
+        <p class="lead">{t.hero.lead}</p>
+        <InstallCommand client:load locale={locale} />
+      </section>
+    </div>
+
+    <section class="demo wrap" aria-labelledby="demo-title">
+      <h2 id="demo-title" class="visually-hidden">{t.demoTitle}</h2>
+      <Demo client:load locale={locale} />
+    </section>
+
+    <section class="wrap section" aria-labelledby="layers-title">
+      <h2 id="layers-title">{t.layers.title}</h2>
+      <p class="intro">{t.layers.text}</p>
+      <Layers layers={t.layers.items} button={t.layers.button} />
+    </section>
+
+    <section class="wrap section reasons" aria-labelledby="reasons-title">
+      <h2 id="reasons-title">{t.reasons.title}</h2>
+      <dl>
+        {
+          t.reasons.items.map(({ title, text }) => (
+            <div class="appear">
+              <dt>{title}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="wrap section code" aria-labelledby="code-title">
+      <div>
+        <h2 id="code-title">{t.code.title}</h2>
+        <p>{t.code.first}</p>
+        <p>{t.code.second}</p>
+        <div class="actions">
+          <LinkButton href={storybook} appearance="secondary">{t.code.link}</LinkButton>
+        </div>
+      </div>
+      <Code
+        code={example}
+        lang="tsx"
+        themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+        defaultColor={false}
+      />
+    </section>
+
+    <section class="wrap section maker" aria-labelledby="maker-title">
+      <h2 id="maker-title">{t.maker.title}</h2>
+      <p>{t.maker.text}</p>
+      <div class="person">
+        <MakerAvatar />
+        <div>
+          <strong>Tim Flavio Ineichen</strong>
+          <span class="person-role">{t.maker.role}</span>
+        </div>
+        <LinkButton href={tim} appearance="secondary">{t.maker.link}</LinkButton>
+      </div>
+    </section>
+
+    <section class="wrap section" id="join" aria-labelledby="join-title">
+      <h2 id="join-title">{t.join.title}</h2>
+      <p class="intro">{t.join.text}</p>
+      <div class="join">
+        <div class="invite appear">
+          <h3>{t.join.designers.title}</h3>
+          <p>{t.join.designers.text}</p>
+          <ul>{t.join.designers.points.map((point) => <li>{point}</li>)}</ul>
+          <div class="actions">
+            <LinkButton href={mail} appearance="primary" size="large"
+              >{t.join.designers.action}</LinkButton
+            >
+          </div>
+        </div>
+        <div class="invite appear">
+          <h3>{t.join.developers.title}</h3>
+          <p>{t.join.developers.text}</p>
+          <ul>{t.join.developers.points.map((point) => <li>{point}</li>)}</ul>
+          <div class="actions">
+            <LinkButton href={`${github}/issues/new`} appearance="primary" size="large"
+              >{t.join.developers.action}</LinkButton
+            >
+            <LinkButton
+              href={`${github}/blob/main/docs/creating-a-component.md`}
+              appearance="subtle"
+              size="large">{t.join.developers.guide}</LinkButton
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>{t.footer.made}</span>
+    <nav aria-label={t.nav.footer}>
+      <a href={storybook}>Storybook</a>
+      <a href={github}>{t.footer.source}</a>
+      <a href={`${github}/blob/main/CHANGELOG.md`}>{t.footer.changelog}</a>
+    </nav>
+  </footer>
+</Layout>

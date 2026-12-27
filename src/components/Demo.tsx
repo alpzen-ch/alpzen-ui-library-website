@@ -35,8 +35,10 @@ import {
   typography,
   useToastController,
 } from '@alpzen/react-components';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import type { SyntheticEvent } from 'react';
+import { texts } from '../i18n';
+import type { Locale } from '../i18n';
 import { setSetting, settings, useSetting } from '../lib/settings';
 import type { Settings } from '../lib/settings';
 import { SiteProvider } from '../lib/SiteProvider';
@@ -45,17 +47,24 @@ import { Icon } from './Icon';
 interface Invoice {
   id: number;
   customer: string;
-  status: 'Paid' | 'Pending' | 'Overdue';
+  status: 'paid' | 'pending' | 'overdue';
   amount: number;
 }
 
 const initialInvoices: Invoice[] = [
-  { id: 1, customer: 'Nordwand AG', status: 'Paid', amount: 4200 },
-  { id: 2, customer: 'Seeblick GmbH', status: 'Pending', amount: 1150 },
-  { id: 3, customer: 'Gipfel Studio', status: 'Overdue', amount: 890 },
+  { id: 1, customer: 'Nordwand AG', status: 'paid', amount: 4200 },
+  { id: 2, customer: 'Seeblick GmbH', status: 'pending', amount: 1150 },
+  { id: 3, customer: 'Gipfel Studio', status: 'overdue', amount: 890 },
 ];
 
-const statusColor = { Paid: 'success', Pending: 'warning', Overdue: 'danger' } as const;
+const LocaleContext = createContext<Locale>('en');
+const useDemoTexts = () => texts[useContext(LocaleContext)].demo;
+
+/** Written by hand, because browsers do not agree on the Swiss separator. */
+const formatAmount = (amount: number, locale: Locale) =>
+  amount.toLocaleString('en').replaceAll(',', locale === 'de' ? '’' : ',');
+
+const statusColor = { paid: 'success', pending: 'warning', overdue: 'danger' } as const;
 
 const useStyles = makeStyles({
   root: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: tokens.spacingL },
@@ -89,16 +98,15 @@ const useStyles = makeStyles({
   switch: { width: '100%', justifyContent: 'space-between' },
 });
 
-const settingLabels = { scheme: 'Theme', brand: 'Brand', density: 'Density' };
-
 const SettingButtons = <Name extends keyof Settings>({ name }: { name: Name }) => {
   const styles = useStyles();
+  const labels = texts[useContext(LocaleContext)].settings[name] as Record<string, string>;
   const current = useSetting(name);
   const options: readonly Settings[Name][] = settings[name];
   return (
-    <div role="group" aria-label={settingLabels[name]} className={styles.setting}>
+    <div role="group" aria-label={labels.label} className={styles.setting}>
       <span className={styles.settingLabel} aria-hidden>
-        {settingLabels[name]}
+        {labels.label}
       </span>
       {options.map((value) => (
         <Button
@@ -116,7 +124,7 @@ const SettingButtons = <Name extends keyof Settings>({ name }: { name: Name }) =
           }
           onClick={() => setSetting(name, value)}
         >
-          {value[0]!.toUpperCase() + value.slice(1)}
+          {labels[value]}
         </Button>
       ))}
     </div>
@@ -125,12 +133,13 @@ const SettingButtons = <Name extends keyof Settings>({ name }: { name: Name }) =
 
 const NewInvoice = ({ onCreate }: { onCreate: (customer: string, amount: number) => void }) => {
   const styles = useStyles();
+  const t = useDemoTexts();
   const [open, setOpen] = useState(false);
   const [customer, setCustomer] = useState('');
   const [amount, setAmount] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const customerError = submitted && !customer.trim() ? 'Enter a customer' : undefined;
-  const amountError = submitted && !(Number(amount) > 0) ? 'Enter an amount above 0' : undefined;
+  const customerError = submitted && !customer.trim() ? t.customerError : undefined;
+  const amountError = submitted && !(Number(amount) > 0) ? t.amountError : undefined;
 
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
@@ -152,7 +161,7 @@ const NewInvoice = ({ onCreate }: { onCreate: (customer: string, amount: number)
     >
       <DialogTrigger>
         <Button appearance="primary" icon={<Icon name="add" />}>
-          New invoice
+          {t.newInvoice}
         </Button>
       </DialogTrigger>
       <DialogSurface>
@@ -161,17 +170,17 @@ const NewInvoice = ({ onCreate }: { onCreate: (customer: string, amount: number)
             <DialogTitle
               action={
                 <DialogTrigger>
-                  <Button appearance="subtle" aria-label="Close" icon={<Icon name="close" />} />
+                  <Button appearance="subtle" aria-label={t.close} icon={<Icon name="close" />} />
                 </DialogTrigger>
               }
             >
-              New invoice
+              {t.newInvoice}
             </DialogTitle>
             <DialogContent className={styles.fields}>
-              <Field label="Customer" required validationMessage={customerError}>
+              <Field label={t.customer} required validationMessage={customerError}>
                 <Input value={customer} onChange={(_, data) => setCustomer(data.value)} />
               </Field>
-              <Field label="Amount" required validationMessage={amountError}>
+              <Field label={t.amount} required validationMessage={amountError}>
                 <Input
                   type="number"
                   min={0}
@@ -183,10 +192,10 @@ const NewInvoice = ({ onCreate }: { onCreate: (customer: string, amount: number)
             </DialogContent>
             <DialogActions>
               <DialogTrigger>
-                <Button appearance="subtle">Cancel</Button>
+                <Button appearance="subtle">{t.cancel}</Button>
               </DialogTrigger>
               <Button type="submit" appearance="primary">
-                Create
+                {t.create}
               </Button>
             </DialogActions>
           </DialogBody>
@@ -198,6 +207,8 @@ const NewInvoice = ({ onCreate }: { onCreate: (customer: string, amount: number)
 
 const Invoices = () => {
   const styles = useStyles();
+  const locale = useContext(LocaleContext);
+  const t = useDemoTexts();
   const { showToast } = useToastController();
   const [invoices, setInvoices] = useState(initialInvoices);
 
@@ -207,14 +218,14 @@ const Invoices = () => {
   const remove = (invoice: Invoice) => {
     setInvoices((all) => all.filter(({ id }) => id !== invoice.id));
     showToast({
-      title: 'Invoice deleted',
+      title: t.deleted,
       body: invoice.customer,
       action: (
         <Button
           size="small"
           onClick={() => setInvoices((all) => [...all, invoice].sort((a, b) => a.id - b.id))}
         >
-          Undo
+          {t.undo}
         </Button>
       ),
     });
@@ -223,30 +234,30 @@ const Invoices = () => {
   return (
     <Card as="section">
       <CardHeader
-        header={{ as: 'h3', children: 'Invoices' }}
-        description="Sample data"
+        header={{ as: 'h3', children: t.invoices }}
+        description={t.sample}
         action={
           <NewInvoice
             onCreate={(customer, amount) => {
               setInvoices((all) => [
                 ...all,
-                { id: Date.now(), customer, amount, status: 'Pending' },
+                { id: Date.now(), customer, amount, status: 'pending' },
               ]);
-              showToast({ intent: 'success', title: 'Invoice created', body: customer });
+              showToast({ intent: 'success', title: t.created, body: customer });
             }}
           />
         }
       />
-      <Table aria-label="Invoices">
+      <Table aria-label={t.invoices}>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>Customer</TableHeaderCell>
-            <TableHeaderCell>Status</TableHeaderCell>
+            <TableHeaderCell>{t.customer}</TableHeaderCell>
+            <TableHeaderCell>{t.status}</TableHeaderCell>
             <TableHeaderCell align="end" className={styles.narrow}>
-              Amount
+              {t.amount}
             </TableHeaderCell>
             <TableHeaderCell>
-              <span className="visually-hidden">Actions</span>
+              <span className="visually-hidden">{t.actions}</span>
             </TableHeaderCell>
           </TableRow>
         </TableHeader>
@@ -255,35 +266,35 @@ const Invoices = () => {
             <TableRow key={invoice.id}>
               <TableCell>{invoice.customer}</TableCell>
               <TableCell>
-                <Badge color={statusColor[invoice.status]}>{invoice.status}</Badge>
+                <Badge color={statusColor[invoice.status]}>{t[invoice.status]}</Badge>
               </TableCell>
               <TableCell align="end" className={styles.narrow}>
-                CHF {invoice.amount.toLocaleString('en')}
+                CHF {formatAmount(invoice.amount, locale)}
               </TableCell>
               <TableCell align="end">
                 <Menu positioning="below-end">
                   <MenuTrigger>
-                    <Tooltip content={`Actions for ${invoice.customer}`} relationship="label">
+                    <Tooltip content={`${t.actionsFor} ${invoice.customer}`} relationship="label">
                       <Button size="small" appearance="subtle" icon={<Icon name="more" />} />
                     </Tooltip>
                   </MenuTrigger>
                   <MenuPopover>
                     <MenuItem
                       icon={<Icon name="check" />}
-                      disabled={invoice.status === 'Paid'}
+                      disabled={invoice.status === 'paid'}
                       onClick={() => {
-                        update(invoice.id, { status: 'Paid' });
-                        showToast({ intent: 'success', title: 'Marked as paid' });
+                        update(invoice.id, { status: 'paid' });
+                        showToast({ intent: 'success', title: t.markedPaid });
                       }}
                     >
-                      Mark as paid
+                      {t.markPaid}
                     </MenuItem>
                     <MenuItem
                       icon={<Icon name="mail" />}
-                      disabled={invoice.status === 'Paid'}
-                      onClick={() => showToast({ title: 'Reminder sent', body: invoice.customer })}
+                      disabled={invoice.status === 'paid'}
+                      onClick={() => showToast({ title: t.reminded, body: invoice.customer })}
                     >
-                      Send reminder
+                      {t.remind}
                     </MenuItem>
                     <MenuDivider />
                     <MenuItem
@@ -291,7 +302,7 @@ const Invoices = () => {
                       icon={<Icon name="delete" />}
                       onClick={() => remove(invoice)}
                     >
-                      Delete
+                      {t.delete}
                     </MenuItem>
                   </MenuPopover>
                 </Menu>
@@ -301,7 +312,7 @@ const Invoices = () => {
           {invoices.length === 0 && (
             <TableRow>
               <TableCell colSpan={4} align="center" className={styles.empty}>
-                No invoices yet
+                {t.empty}
               </TableCell>
             </TableRow>
           )}
@@ -313,52 +324,51 @@ const Invoices = () => {
 
 const Reminders = () => {
   const styles = useStyles();
+  const t = useDemoTexts();
   const { showToast } = useToastController();
   const [enabled, setEnabled] = useState(true);
   const [email, setEmail] = useState('billing@');
-  const error = /^\S+@\S+\.\S+$/.test(email)
-    ? undefined
-    : 'Enter an address such as name@example.com';
+  const error = /^\S+@\S+\.\S+$/.test(email) ? undefined : t.replyToError;
 
   const save = (event: SyntheticEvent) => {
     event.preventDefault();
     if (error) {
-      showToast({ id: 'save', intent: 'error', title: 'Check the marked field' });
+      showToast({ id: 'save', intent: 'error', title: t.check });
       return;
     }
     const id = showToast({
       id: 'save',
-      title: 'Saving',
+      title: t.saving,
       icon: <Spinner size="small" />,
       timeout: 0,
     });
-    setTimeout(() => showToast({ id, intent: 'success', title: 'Reminders saved' }), 1200);
+    setTimeout(() => showToast({ id, intent: 'success', title: t.saved }), 1200);
   };
   return (
     <Card as="section">
-      <CardHeader header={{ as: 'h3', children: 'Reminders' }} description="For overdue invoices" />
+      <CardHeader header={{ as: 'h3', children: t.reminders }} description={t.remindersFor} />
       <form noValidate onSubmit={save} className={styles.fields}>
         <Switch
           className={styles.switch}
-          label="Send automatically"
+          label={t.automatic}
           labelPosition="before"
           checked={enabled}
           onChange={(_, data) => setEnabled(data.checked)}
         />
-        <Field label="First reminder">
+        <Field label={t.first}>
           <Select disabled={!enabled} defaultValue="7">
-            <option value="3">After 3 days</option>
-            <option value="7">After 7 days</option>
-            <option value="14">After 14 days</option>
+            <option value="3">{t.after3}</option>
+            <option value="7">{t.after7}</option>
+            <option value="14">{t.after14}</option>
           </Select>
         </Field>
-        <Field label="Reply to" required validationMessage={error}>
+        <Field label={t.replyTo} required validationMessage={error}>
           <Input type="email" value={email} onChange={(_, data) => setEmail(data.value)} />
         </Field>
-        <Checkbox label="Send me a copy" defaultChecked />
+        <Checkbox label={t.copyToMe} defaultChecked />
         <CardFooter>
           <Button type="submit" appearance="primary">
-            Save
+            {t.save}
           </Button>
         </CardFooter>
       </form>
@@ -384,10 +394,15 @@ const Content = () => {
 };
 
 /** A small app that works, made only with components of the library. */
-export const Demo = () => (
+export const Demo = ({ locale }: { locale: Locale }) => (
   <SiteProvider>
-    <ToastProvider>
-      <Content />
-    </ToastProvider>
+    <LocaleContext.Provider value={locale}>
+      <ToastProvider
+        label={texts[locale].demo.notifications}
+        dismissLabel={texts[locale].demo.dismiss}
+      >
+        <Content />
+      </ToastProvider>
+    </LocaleContext.Provider>
   </SiteProvider>
 );

@@ -22,14 +22,28 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-export const setSetting = <Name extends keyof Settings>(name: Name, value: Settings[Name]) => {
+const apply = <Name extends keyof Settings>(name: Name, value: Settings[Name]) => {
   document.documentElement.dataset[name] = value;
+  listeners.forEach((listener) => listener());
+};
+
+export const setSetting = <Name extends keyof Settings>(name: Name, value: Settings[Name]) => {
   try {
     localStorage.setItem(name, value);
   } catch {
     // Storage can be blocked. The setting then only lasts until the page is left.
   }
-  listeners.forEach((listener) => listener());
+  // New colors spread from the button that was pressed. See ::view-transition in site.css.
+  const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (name === 'density' || isStill || !document.startViewTransition) {
+    apply(name, value);
+    return;
+  }
+  const box = document.activeElement?.getBoundingClientRect();
+  const root = document.documentElement.style;
+  root.setProperty('--from-x', `${box?.width ? box.x + box.width / 2 : innerWidth / 2}px`);
+  root.setProperty('--from-y', `${box?.width ? box.y + box.height / 2 : 0}px`);
+  document.startViewTransition(() => apply(name, value));
 };
 
 export const useSetting = <Name extends keyof Settings>(name: Name): Settings[Name] =>
