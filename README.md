@@ -39,8 +39,8 @@ git rm -r vendor
 
 ## Going live
 
-Every push to `main` publishes the site to GitHub Pages at <https://ui.alpzen-group.ch>. In the settings
-of the repository, the source of Pages has to be "GitHub Actions" and the custom domain
-`ui.alpzen-group.ch`. The address is also set as `site` in `astro.config.mjs`.
+Cloudflare Pages publishes every push to `main` at <https://ui.alpzen-group.ch>. The build command is
+`npm run build` and the output directory `dist`. The address is also set as `site` in
+`astro.config.mjs`.
 
 `public/og.png` is the picture that shows up when someone shares the link.
