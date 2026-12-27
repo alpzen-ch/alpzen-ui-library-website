@@ -1,0 +1,33 @@
+{
+  "name": "alpzen-ui-library-website",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@alpzen/react-components": "file:vendor/alpzen-react-components-0.1.0.tgz",
+    "@astrojs/react": "^7.1.11",
+    "@fontsource-variable/inter": "^6.0.1",
+    "astro": "^7.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^0.14.1",
+    "typescript": "~6.0.0"
+  }
+}

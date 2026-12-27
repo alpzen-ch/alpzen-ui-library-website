@@ -1,0 +1,224 @@
+/* The --site- variables are the design tokens of the library. See src/lib/themes.ts. */
+:root {
+  --site-show-sun: none;
+  --site-show-moon: block;
+  color-scheme: var(--site-colorScheme);
+}
+:root[data-scheme='dark'] {
+  --site-show-sun: block;
+  --site-show-moon: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme='light']) {
+    --site-show-sun: block;
+    --site-show-moon: none;
+  }
+}
+
+body {
+  margin: 0;
+  color: var(--site-colorNeutralForeground1);
+  background: var(--site-colorNeutralBackground2);
+  font: 400 16px/1.6 var(--site-fontFamilyBase);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.wrap {
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h1 {
+  max-width: 14em;
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 3.75rem);
+  line-height: 1.08;
+}
+h2 {
+  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
+  line-height: 1.2;
+}
+p {
+  margin: 0;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+a {
+  color: var(--site-colorBrandForeground2);
+  text-underline-offset: 0.2em;
+}
+a:focus-visible,
+pre:focus-visible {
+  outline: 2px solid var(--site-colorStrokeFocus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+main:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link {
+  position: absolute;
+  inset-block-start: -100px;
+  inset-inline-start: 16px;
+  z-index: 1;
+  padding: 8px 16px;
+  color: var(--site-colorNeutralForegroundOnBrand);
+  background: var(--site-colorBrandBackground);
+  border-radius: 8px;
+}
+.skip-link:focus {
+  inset-block-start: 16px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 16px;
+}
+.header nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: -8px;
+}
+/* On phones, the links at the end of the page lead there. */
+@media (max-width: 480px) {
+  .wide-only {
+    display: none;
+  }
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.hero {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+  padding-block: clamp(48px, 9vw, 104px) clamp(40px, 6vw, 64px);
+}
+.lead {
+  color: var(--site-colorNeutralForeground2);
+  font-size: 1.125rem;
+}
+/* Islands are inline elements, which would not take the width of the grid. */
+.hero astro-island {
+  display: block;
+  max-width: 100%;
+}
+
+.reasons,
+.code,
+.status {
+  padding-block-start: clamp(72px, 11vw, 128px);
+}
+.reasons dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 32px 64px;
+  margin: 40px 0 0;
+}
+.reasons dt {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.reasons dd {
+  max-width: 52ch;
+  margin: 4px 0 0;
+  color: var(--site-colorNeutralForeground2);
+}
+
+.code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 64px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .code {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  }
+}
+.code p {
+  margin-top: 16px;
+  color: var(--site-colorNeutralForeground2);
+}
+.code pre {
+  margin: 0;
+  padding: 24px;
+  overflow-x: auto;
+  color: var(--shiki-light);
+  background: var(--site-colorNeutralBackground1);
+  border-radius: var(--site-borderRadiusXLarge);
+  corner-shape: superellipse(1.4);
+  box-shadow: var(--site-elevationCard);
+  font: 400 13.5px/1.7 var(--site-fontFamilyMonospace);
+}
+.code pre span {
+  color: var(--shiki-light);
+}
+:root[data-scheme='dark'] .code pre,
+:root[data-scheme='dark'] .code pre span {
+  color: var(--shiki-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme='light']) .code pre,
+  :root:not([data-scheme='light']) .code pre span {
+    color: var(--shiki-dark);
+  }
+}
+
+.status {
+  display: grid;
+  gap: 16px;
+}
+.status p {
+  color: var(--site-colorNeutralForeground2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: clamp(72px, 11vw, 128px) 40px;
+  color: var(--site-colorNeutralForeground3);
+  font-size: 0.875rem;
+}
+.footer nav {
+  display: flex;
+  gap: 24px;
+}

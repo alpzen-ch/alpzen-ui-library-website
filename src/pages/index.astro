@@ -1,0 +1,152 @@
+---
+import { Code } from 'astro:components';
+import { Demo } from '../components/Demo';
+import { InstallCommand } from '../components/InstallCommand';
+import { LinkButton } from '../components/LinkButton';
+import { SchemeButton } from '../components/SchemeButton';
+import Layout from '../layouts/Layout.astro';
+
+const github = 'https://github.com/alpzen-ch/alpzen-ui-library';
+const storybook = 'https://alpzen-ch.github.io/alpzen-ui-library/';
+
+const reasons = [
+  {
+    title: 'Finished from the start',
+    text: 'Light and dark theme, three densities and right-to-left layouts come with every component. You add your brand colors, not a design project.',
+  },
+  {
+    title: 'Open where you need it',
+    text: 'Replace any part of a component through its slots. Or keep the behavior, leave out our styles and bring your own.',
+  },
+  {
+    title: 'Built on the browser',
+    text: 'Dialogs, menus and toasts use the native dialog and popover. There are no portals to set up and no z-index to fight.',
+  },
+  {
+    title: 'Usable by everyone',
+    text: 'Keyboard, focus and screen reader support are part of each component, and every example is checked for accessibility automatically.',
+  },
+];
+
+const example = `import {
+  AlpzenProvider,
+  Button,
+  createLightTheme,
+  Field,
+  Input,
+} from '@alpzen/react-components';
+
+const theme = createLightTheme(yourBrandColors);
+
+export const App = () => (
+  <AlpzenProvider theme={theme} density="compact">
+    <Field label="Email" required validationMessage={error}>
+      <Input
+        type="email"
+        value={email}
+        onChange={(_, data) => setEmail(data.value)}
+      />
+    </Field>
+    <Button appearance="primary">Save</Button>
+  </AlpzenProvider>
+);`;
+---
+
+<Layout
+  title="Alpzen UI – React components for calm, clear products"
+  description="Free and open source React components with light and dark theme, your brand colors and three densities. Try them live."
+>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="header wrap">
+    <a class="logo" href="/">
+      <img src="/favicon.svg" alt="" width="28" height="28" />
+      Alpzen UI
+    </a>
+    <nav aria-label="Main">
+      <span class="wide-only">
+        <LinkButton href={storybook} appearance="subtle">Storybook</LinkButton>
+      </span>
+      <LinkButton href={github} appearance="subtle">GitHub</LinkButton>
+      <SchemeButton client:load />
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero wrap">
+      <h1>React components for calm, clear products</h1>
+      <p class="lead">
+        Free and open source, with light and dark theme, your brand colors and three densities.
+        Everything below is real, so go ahead and use it.
+      </p>
+      <InstallCommand client:load />
+    </section>
+
+    <section class="demo wrap" aria-labelledby="demo-title">
+      <h2 id="demo-title" class="visually-hidden">Live example</h2>
+      <Demo client:load />
+    </section>
+
+    <section class="wrap reasons" aria-labelledby="reasons-title">
+      <h2 id="reasons-title">Less to decide, less to fix</h2>
+      <dl>
+        {
+          reasons.map(({ title, text }) => (
+            <div>
+              <dt>{title}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="wrap code" aria-labelledby="code-title">
+      <div>
+        <h2 id="code-title">One provider, then components</h2>
+        <p>
+          The provider carries theme, density and text direction. Nest another one to change them
+          for a part of the page.
+        </p>
+        <p>
+          If you know Fluent UI React v9, most of it will feel familiar: slots, design tokens and{
+            ' '
+          }
+          <code>makeStyles</code> follow the same patterns.
+        </p>
+      </div>
+      <Code
+        code={example}
+        lang="tsx"
+        themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+        defaultColor={false}
+      />
+    </section>
+
+    <section class="wrap status" aria-labelledby="status-title">
+      <h2 id="status-title">Early, and open about it</h2>
+      <p>
+        This is version 0.1. The components are tested in Chromium, Firefox and WebKit, but the API
+        can still change with every minor version, and some components you may expect are not there
+        yet. If you need a large, proven set today, take{' '}
+        <a href="https://github.com/microsoft/fluentui">Fluent UI</a>. If you want to help shape a
+        young library, tell us what is missing.
+      </p>
+      <div class="actions">
+        <LinkButton href={storybook} appearance="primary" size="large"
+          >Browse all components</LinkButton
+        >
+        <LinkButton href={`${github}/issues`} appearance="secondary" size="large"
+          >Tell us what is missing</LinkButton
+        >
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>Made by Alpzen. MIT license.</span>
+    <nav aria-label="Footer">
+      <a href={github}>Source code</a>
+      <a href={`${github}/blob/main/CHANGELOG.md`}>Changelog</a>
+    </nav>
+  </footer>
+</Layout>

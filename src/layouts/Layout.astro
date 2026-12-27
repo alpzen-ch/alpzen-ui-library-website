@@ -1,0 +1,44 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/site.css';
+import { getComponentStyles } from '../lib/componentStyles';
+import { brands, themeStyles } from '../lib/themes';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const swatches = Object.entries(brands).map(([name, ramp]) => `--brand-${name}:${ramp[90]}`);
+const styles = `${themeStyles}\n:root{${swatches.join(';')}}`;
+---
+
+<!doctype html>
+<html lang="en" data-density="comfortable">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:inline set:html={styles}></style>
+    <Fragment set:html={getComponentStyles()} />
+    <script is:inline>
+      // Before the page is drawn, so that the chosen theme does not flash.
+      try {
+        for (const name of ['scheme', 'brand', 'density']) {
+          const value = localStorage.getItem(name);
+          if (value) document.documentElement.dataset[name] = value;
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
