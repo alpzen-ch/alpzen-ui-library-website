@@ -389,6 +389,9 @@ main:focus {
   inherits: true;
   initial-value: 84px;
 }
+.playground {
+  margin-top: 40px;
+}
 .layers {
   display: grid;
   gap: 24px 64px;

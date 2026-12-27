@@ -8,6 +8,7 @@ import { InstallCommand } from './InstallCommand';
 import Layers from './Layers.astro';
 import { LinkButton } from './LinkButton';
 import { MakerAvatar } from './MakerAvatar';
+import { Playground } from './Playground';
 import { SchemeButton } from './SchemeButton';
 import Terrain from './Terrain.astro';
 
@@ -80,6 +81,12 @@ export const App = () => (
     <section class="demo wrap" aria-labelledby="demo-title">
       <h2 id="demo-title" class="visually-hidden">{t.demoTitle}</h2>
       <Demo client:load locale={locale} />
+    </section>
+
+    <section class="wrap section" aria-labelledby="playground-title">
+      <h2 id="playground-title">{t.playground.title}</h2>
+      <p class="intro">{t.playground.text}</p>
+      <div class="playground"><Playground client:visible locale={locale} /></div>
     </section>
 
     <section class="wrap section" aria-labelledby="layers-title">
