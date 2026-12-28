@@ -170,6 +170,7 @@ export const de: Texts = {
     made: 'Swiss made von Tim Flavio Ineichen und Alpzen. MIT-Lizenz.',
     source: 'Quellcode',
     changelog: 'Changelog',
+    privacy: 'Datenschutz',
   },
   copy: {
     label: 'Installationsbefehl kopieren',

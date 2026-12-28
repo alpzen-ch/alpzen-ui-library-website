@@ -159,6 +159,7 @@ export const en = {
     made: 'Swiss made by Tim Flavio Ineichen and Alpzen. MIT license.',
     source: 'Source code',
     changelog: 'Changelog',
+    privacy: 'Privacy',
   },
   copy: {
     label: 'Copy the install command',

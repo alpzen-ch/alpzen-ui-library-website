@@ -1,0 +1,21 @@
+---
+import { privacyPaths, texts } from '../i18n';
+import type { Locale } from '../i18n';
+import { github, storybook } from '../lib/links';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = texts[locale];
+---
+
+<footer class="footer wrap">
+  <span>{t.footer.made}</span>
+  <nav aria-label={t.nav.footer}>
+    <a href={storybook}>Storybook</a>
+    <a href={github}>{t.footer.source}</a>
+    <a href={`${github}/blob/main/CHANGELOG.md`}>{t.footer.changelog}</a>
+    <a href={privacyPaths[locale]}>{t.footer.privacy}</a>
+  </nav>
+</footer>

@@ -2,15 +2,20 @@
 import '@fontsource-variable/inter';
 import '../styles/site.css';
 import { getComponentStyles } from '../lib/componentStyles';
-import { paths, texts } from '../i18n';
+import { paths as homePaths, texts } from '../i18n';
 import type { Locale } from '../i18n';
 import { brands, themeStyles } from '../lib/themes';
 
 interface Props {
   locale: Locale;
+  /** Title and description of the start page, if there are no others. */
+  title?: string;
+  description?: string;
+  /** The page in every language. */
+  paths?: Record<Locale, string>;
 }
-const { locale } = Astro.props;
-const { title, description } = texts[locale];
+const { locale, paths = homePaths } = Astro.props;
+const { title, description } = { ...texts[locale], ...Astro.props };
 const other = locale === 'en' ? 'de' : 'en';
 const toUrl = (path: string) => new URL(path, Astro.site).href;
 const url = toUrl(paths[locale]);

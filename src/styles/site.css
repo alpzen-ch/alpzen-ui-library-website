@@ -454,7 +454,8 @@ main:focus {
 }
 .footer nav {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
 /* One button in three sheets. The gap between them grows while the section scrolls into view. */
@@ -649,6 +650,21 @@ main:focus {
   align-content: center;
   gap: 16px;
   min-height: 90vh;
+}
+
+.legal {
+  padding-block: clamp(32px, 6vw, 72px) 0;
+}
+.legal h2 {
+  margin-block: 40px 8px;
+  font-size: 1.25rem;
+}
+.legal p,
+.legal ul {
+  margin-block: 0 12px;
+}
+.legal h1 + p {
+  margin-block-start: 24px;
 }
 
 /* Motion. Without support, or if someone prefers less of it, everything is simply there. */

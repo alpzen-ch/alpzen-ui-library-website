@@ -3,7 +3,9 @@ import { Code } from 'astro:components';
 import { paths, texts } from '../i18n';
 import type { Locale } from '../i18n';
 import Layout from '../layouts/Layout.astro';
+import { github, storybook } from '../lib/links';
 import { Demo } from './Demo';
+import Footer from './Footer.astro';
 import Hike from './Hike.astro';
 import { CopyText, InstallCommand } from './InstallCommand';
 import Layers from './Layers.astro';
@@ -20,8 +22,6 @@ const { locale } = Astro.props;
 const t = texts[locale];
 const other = locale === 'en' ? 'de' : 'en';
 
-const github = 'https://github.com/alpzen-ch/alpzen-ui-library';
-const storybook = 'https://storybook.alpzen-group.ch/';
 const tim = locale === 'de' ? 'https://tim.alpzen-group.ch/' : 'https://tim.alpzen-group.ch/en/';
 const mail = `mailto:kontakt@alpzen-group.ch?subject=${encodeURIComponent(t.join.designers.subject)}`;
 
@@ -220,12 +220,5 @@ export const App = () => (
     </section>
   </main>
 
-  <footer class="footer wrap">
-    <span>{t.footer.made}</span>
-    <nav aria-label={t.nav.footer}>
-      <a href={storybook}>Storybook</a>
-      <a href={github}>{t.footer.source}</a>
-      <a href={`${github}/blob/main/CHANGELOG.md`}>{t.footer.changelog}</a>
-    </nav>
-  </footer>
+  <Footer locale={locale} />
 </Layout>
