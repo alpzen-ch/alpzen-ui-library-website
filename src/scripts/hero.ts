@@ -110,7 +110,8 @@ export const startHero = async (root: HTMLElement) => {
       return;
     }
     if (slow < 15) slow = wait > 70 ? slow + 1 : 0;
-    const seconds = Math.min(0.05, wait / 1000);
+    // On busy computers, the time of a picture can be before the time of the request for it.
+    const seconds = Math.min(0.05, Math.max(0, wait / 1000));
     before = now;
     const moving = motion.step(seconds);
     if (drifts) weather.uTime.value += seconds;

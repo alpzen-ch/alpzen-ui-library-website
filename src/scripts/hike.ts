@@ -119,7 +119,8 @@ export const startHike = async (root: HTMLElement) => {
   let visible = false;
 
   const draw = (now: number) => {
-    const seconds = Math.min(0.05, (now - before) / 1000);
+    // On busy computers, the time of a picture can be before the time of the request for it.
+    const seconds = Math.min(0.05, Math.max(0, (now - before) / 1000));
     before = now;
     const moving = motion.step(seconds);
     const { part } = current;
