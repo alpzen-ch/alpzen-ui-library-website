@@ -10,6 +10,7 @@ import Hike from './Hike.astro';
 import { CopyText, InstallCommand } from './InstallCommand';
 import Layers from './Layers.astro';
 import { LinkButton } from './LinkButton';
+import Logo from './Logo.astro';
 import { MakerAvatar } from './MakerAvatar';
 import { Playground } from './Playground';
 import { SchemeButton } from './SchemeButton';
@@ -57,10 +58,7 @@ export const App = () => (
 <Layout locale={locale}>
   <a class="skip-link" href="#main">{t.skip}</a>
   <header class="header wrap">
-    <a class="logo" href={paths[locale]}>
-      <img src="/favicon.svg" alt="" width="28" height="28" />
-      Alpzen UI
-    </a>
+    <Logo href={paths[locale]} name="UI" />
     <nav aria-label={t.nav.main}>
       <span class="wide-only">
         <LinkButton href="#join" appearance="subtle">{t.nav.join}</LinkButton>
