@@ -14,7 +14,7 @@ export const settings: { [Name in keyof Settings]: readonly Settings[Name][] } =
   density: ['compact', 'comfortable', 'spacious'],
 };
 
-export const defaults: Settings = { scheme: 'system', brand: 'blue', density: 'comfortable' };
+export const defaults: Settings = { scheme: 'system', brand: 'violet', density: 'comfortable' };
 
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {

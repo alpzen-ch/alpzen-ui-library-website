@@ -6,6 +6,7 @@ import {
   densityTokens,
 } from '@alpzen/react-components';
 import type { BrandVariants, PartialTheme } from '@alpzen/react-components';
+import { defaults } from './settings';
 import type { Settings } from './settings';
 
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -88,14 +89,17 @@ const difference = (base: PartialTheme, theme: PartialTheme): PartialTheme =>
     Object.entries(theme).filter(([name, value]) => base[name as keyof PartialTheme] !== value),
   );
 
-const base = createLightTheme(alpzenBrand);
+const base = createLightTheme(brands[defaults.brand]);
+// The default applies without an attribute. It comes first, so that the others replace it.
+const isDefault = (name: string) => name === defaults.brand;
+const ordered = Object.entries(brands).sort(([a], [b]) => +isDefault(b) - +isDefault(a));
 
-const rules = Object.entries(brands).flatMap(([name, brand]) => {
-  const selector = name === 'blue' ? ':root' : `:root[data-brand=${name}]`;
+const rules = ordered.flatMap(([name, brand]) => {
+  const selector = isDefault(name) ? ':root' : `:root[data-brand=${name}]`;
   const light = createLightTheme(brand);
   const dark = declarations(difference(light, createDarkTheme(brand)));
   return [
-    `${selector}{${declarations(name === 'blue' ? light : difference(base, light))}}`,
+    `${selector}{${declarations(isDefault(name) ? light : difference(base, light))}}`,
     `@media (prefers-color-scheme:dark){${selector}:not([data-scheme=light]){${dark}}}`,
     `${selector}[data-scheme=dark]{${dark}}`,
   ];
